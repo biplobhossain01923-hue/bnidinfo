@@ -1,0 +1,697 @@
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NID ও জন্ম নিবন্ধন ডেটা এক্সট্রাক্টর</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri for crisp Bengali typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        bengali: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                    colors: {
+                        bdgreen: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            600: '#006a4e', // Bangladesh Flag Green inspired
+                            700: '#00553e',
+                            800: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f8fafc;
+        }
+        .drop-zone--over {
+            border-color: #006a4e !important;
+            background-color: #f0fdf4 !important;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .loading-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 3px solid #006a4e;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-bdgreen-600 text-white flex items-center justify-center shadow-md">
+                        <i class="fa-solid fa-id-card text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight block leading-tight">NID ও জন্ম নিবন্ধন</span>
+                        <span class="text-xs font-medium text-bdgreen-600 block">স্মার্ট ডেটা এক্সট্রাক্টর</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-2 h-2 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                        AI পাওয়ার্ড (Gemini)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        
+        <!-- Hero Section -->
+        <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+            <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-3 leading-snug">
+                ছবি থেকে মুহূর্তেই <span class="text-bdgreen-600">তথ্য সংগ্রহ ও কপি</span> করুন
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                বাংলাদেশের জাতীয় পরিচয়পত্র (NID) অথবা জন্ম নিবন্ধন সনদের ছবি আপলোড করুন। আমাদের AI প্রযুক্তি স্বয়ংক্রিয়ভাবে সব তথ্য বাংলা ও ইংরেজিতে আলাদা করে দেবে।
+            </p>
+        </div>
+
+        <!-- Privacy Notice Banner -->
+        <div class="max-w-4xl mx-auto mb-8 bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-start sm:items-center space-x-3 shadow-sm">
+            <div class="flex-shrink-0 w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <p class="text-xs sm:text-sm text-blue-900 font-medium">
+                <strong>গোপনীয়তা নোট:</strong> আপনার ছবি সরাসরি ব্রাউজার থেকে প্রসেস করা হয় এবং কোনো সার্ভারে স্থায়ীভাবে সংরক্ষণ করা হয় না।
+            </p>
+        </div>
+
+        <!-- Two Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- Left Column: Controls & Image Upload -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                
+                <!-- API Key Input (For GitHub Pages / Public Hosting) -->
+                <div class="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                    <label for="api-key-input" class="block text-xs font-bold text-amber-900 mb-1.5 flex items-center justify-between">
+                        <span><i class="fa-solid fa-key mr-1"></i> Gemini API Key (আবশ্যক)</span>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-bdgreen-700 underline hover:text-bdgreen-800">ফ্রি কী নিন</a>
+                    </label>
+                    <input type="password" id="api-key-input" placeholder="আপনার Gemini API Key এখানে পেস্ট করুন..."
+                        class="w-full bg-white border border-amber-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-bdgreen-500"
+                        oninput="saveApiKey(this.value)">
+                    <p class="text-[11px] text-amber-800 mt-1">কী-টি শুধুমাত্র আপনার ব্রাউজারেই সেভ থাকবে।</p>
+                </div>
+
+                <!-- Document Type Selector -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-slate-700 mb-3">
+                        ১. ডকুমেন্টের ধরন নির্বাচন করুন
+                    </label>
+                    <div class="grid grid-cols-2 gap-3 p-1 bg-slate-100 rounded-xl border border-slate-200">
+                        <button type="button" id="tab-nid" onclick="selectDocType('nid')"
+                            class="py-2.5 px-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center space-x-2 bg-bdgreen-600 text-white shadow-sm">
+                            <i class="fa-regular fa-id-card"></i>
+                            <span>জাতীয় পরিচয়পত্র (NID)</span>
+                        </button>
+                        <button type="button" id="tab-brn" onclick="selectDocType('brn')"
+                            class="py-2.5 px-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>জন্ম নিবন্ধন সনদ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Area -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-slate-700 mb-3">
+                        ২. ডকুমেন্টের ছবি আপলোড করুন
+                    </label>
+                    
+                    <!-- Hidden File Input -->
+                    <input type="file" id="file-input" accept="image/jpeg, image/png, image/webp" class="hidden">
+
+                    <!-- Drop Zone -->
+                    <div id="drop-zone" onclick="document.getElementById('file-input').click()"
+                        class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 hover:border-bdgreen-500 hover:bg-emerald-50/40 bg-slate-50/50">
+                        
+                        <!-- Empty State -->
+                        <div id="upload-prompt" class="space-y-3 py-4">
+                            <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-bdgreen-600 flex items-center justify-center shadow-inner">
+                                <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">ছবি এখানে ড্র্যাগ করুন অথবা ক্লিক করুন</p>
+                                <p class="text-xs text-slate-500 mt-1">সাপোর্ট করে: JPG, PNG, WEBP</p>
+                            </div>
+                        </div>
+
+                        <!-- Preview State -->
+                        <div id="preview-container" class="hidden relative">
+                            <img id="image-preview" src="" alt="আপলোড করা ডকুমেন্টের প্রিভিউ"
+                                class="w-full max-h-64 object-contain rounded-xl border border-slate-200 bg-white mx-auto shadow-sm">
+                            <div class="mt-3 flex justify-center">
+                                <button type="button" onclick="event.stopPropagation(); triggerChangeImage()"
+                                    class="inline-flex items-center space-x-1.5 text-xs font-semibold text-bdgreen-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-colors">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    <span>ছবি পরিবর্তন করুন</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button type="button" id="extract-btn" onclick="extractData()" disabled
+                    class="w-full py-3.5 px-4 rounded-xl bg-bdgreen-600 hover:bg-bdgreen-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-base shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>তথ্য সংগ্রহ করুন (Extract Data)</span>
+                </button>
+
+                <!-- Helpful Tips -->
+                <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1.5">
+                    <p class="font-semibold text-slate-600"><i class="fa-regular fa-lightbulb text-amber-500 mr-1"></i> ভালো ফলাফলের জন্য টিপস:</p>
+                    <p>• ছবিটি যেন পরিষ্কার এবং পর্যাপ্ত আলোতে তোলা হয়।</p>
+                    <p>• লেখার ওপর কোনো ঝাপসা ভাব বা ফ্ল্যাশের প্রতিফলন যেন না থাকে।</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Extracted Data Output -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 min-h-[460px] flex flex-col">
+                
+                <!-- Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-bdgreen-600 flex items-center justify-center">
+                            <i class="fa-solid fa-table-list"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-900">সংগৃহীত তথ্যসমূহ</h2>
+                    </div>
+
+                    <!-- Bulk Actions (Shown when data exists) -->
+                    <div id="bulk-actions" class="hidden flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="copyAllData()"
+                            class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-bdgreen-600 hover:bg-bdgreen-700 text-white transition-colors shadow-sm">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>সব তথ্য কপি করুন</span>
+                        </button>
+                        <button type="button" onclick="downloadTXT()"
+                            class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>TXT</span>
+                        </button>
+                        <button type="button" onclick="downloadCSV()"
+                            class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors">
+                            <i class="fa-solid fa-file-csv"></i>
+                            <span>CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error Message Box -->
+                <div id="error-box" class="hidden mb-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start space-x-2.5">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 flex-shrink-0"></i>
+                    <span id="error-text"></span>
+                </div>
+
+                <!-- Empty / Placeholder State -->
+                <div id="output-empty" class="flex-grow flex flex-col items-center justify-center text-center py-12 px-4">
+                    <div class="w-20 h-20 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-file-invoice text-3xl"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-700">এখনো কোনো তথ্য সংগ্রহ করা হয়নি</h3>
+                    <p class="text-sm text-slate-500 max-w-sm mt-1">
+                        বাম পাশ থেকে ডকুমেন্টের ধরন নির্বাচন করে ছবি আপলোড করুন এবং <strong>"তথ্য সংগ্রহ করুন"</strong> বাটনে ক্লিক করুন।
+                    </p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="output-loading" class="hidden flex-grow flex flex-col items-center justify-center text-center py-12 px-4">
+                    <div class="relative w-16 h-16 flex items-center justify-center mb-5 loading-ring">
+                        <i class="fa-solid fa-microchip text-2xl text-bdgreen-600 animate-pulse"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-800">AI ছবিটি বিশ্লেষণ করছে...</h3>
+                    <p class="text-sm text-slate-500 mt-1">অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন</p>
+                </div>
+
+                <!-- Extracted Fields Container -->
+                <div id="output-fields" class="hidden space-y-3.5">
+                    <!-- Dynamic fields will be injected here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs sm:text-sm text-slate-500">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>© ২০২৬ <strong>NID ও জন্ম নিবন্ধন ডেটা এক্সট্রাক্টর</strong>। আপনার গোপনীয়তা আমাদের অগ্রাধিকার।</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center space-x-2 text-sm font-medium">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-message">কপি হয়েছে!</span>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentDocType = 'nid'; // 'nid' or 'brn'
+        let uploadedImageBase64 = null;
+        let uploadedImageMimeType = 'image/jpeg';
+        let extractedResultData = {};
+
+        // Load saved API key on startup
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) {
+                const keyInput = document.getElementById('api-key-input');
+                if (keyInput) keyInput.value = savedKey;
+            }
+        });
+
+        function saveApiKey(val) {
+            localStorage.setItem('gemini_api_key', val.trim());
+        }
+
+        // Field Configurations
+        const docFieldsConfig = {
+            nid: [
+                { key: 'name_bn', label: 'নাম (বাংলা)' },
+                { key: 'name_en', label: 'নাম (ইংরেজি)' },
+                { key: 'father_name', label: 'পিতার নাম' },
+                { key: 'mother_name', label: 'মাতার নাম' },
+                { key: 'dob', label: 'জন্ম তারিখ' },
+                { key: 'nid_number', label: 'এনআইডি নম্বর (NID No)' }
+            ],
+            brn: [
+                { key: 'name_bn', label: 'নাম (বাংলা)' },
+                { key: 'name_en', label: 'নাম (ইংরেজি)' },
+                { key: 'father_name', label: 'পিতার নাম' },
+                { key: 'mother_name', label: 'মাতার নাম' },
+                { key: 'dob', label: 'জন্ম তারিখ' },
+                { key: 'brn_number', label: 'জন্ম নিবন্ধন নম্বর' }
+            ]
+        };
+
+        // DOM Elements
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const uploadPrompt = document.getElementById('upload-prompt');
+        const previewContainer = document.getElementById('preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const extractBtn = document.getElementById('extract-btn');
+        const outputEmpty = document.getElementById('output-empty');
+        const outputLoading = document.getElementById('output-loading');
+        const outputFields = document.getElementById('output-fields');
+        const bulkActions = document.getElementById('bulk-actions');
+        const errorBox = document.getElementById('error-box');
+        const errorText = document.getElementById('error-text');
+
+        // Document Type Tab Switcher
+        function selectDocType(type) {
+            currentDocType = type;
+            const tabNid = document.getElementById('tab-nid');
+            const tabBrn = document.getElementById('tab-brn');
+
+            if (type === 'nid') {
+                tabNid.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center space-x-2 bg-bdgreen-600 text-white shadow-sm';
+                tabBrn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900';
+            } else {
+                tabBrn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center space-x-2 bg-bdgreen-600 text-white shadow-sm';
+                tabNid.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center justify-center space-x-2 text-slate-600 hover:text-slate-900';
+            }
+
+            // Reset output if document type changes
+            resetOutputView();
+        }
+
+        function resetOutputView() {
+            hideError();
+            outputFields.innerHTML = '';
+            outputFields.classList.add('hidden');
+            bulkActions.classList.add('hidden');
+            outputLoading.classList.add('hidden');
+            outputEmpty.classList.remove('hidden');
+            extractedResultData = {};
+        }
+
+        function triggerChangeImage() {
+            fileInput.click();
+        }
+
+        // File Input Change Event
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleImageFile(e.target.files[0]);
+            }
+        });
+
+        // Process Selected Image File with Client-side Compression for Faster Upload & Extraction
+        function handleImageFile(file) {
+            const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                showError('অনুগ্রহ করে শুধুমাত্র JPG, PNG অথবা WEBP ফরম্যাটের ছবি আপলোড করুন।');
+                return;
+            }
+
+            hideError();
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    // Resize large images to max 1280px for ultra-fast API processing without losing text clarity
+                    const maxDim = 1280;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Compress as high-quality JPEG (0.85 keeps text sharp while drastically cutting payload size)
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    imagePreview.src = compressedDataUrl;
+                    uploadedImageMimeType = 'image/jpeg';
+                    uploadedImageBase64 = compressedDataUrl.split(',')[1];
+
+                    uploadPrompt.classList.add('hidden');
+                    previewContainer.classList.remove('hidden');
+                    extractBtn.disabled = false;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Show / Hide Error
+        function showError(msg) {
+            errorText.textContent = msg;
+            errorBox.classList.remove('hidden');
+        }
+
+        function hideError() {
+            errorBox.classList.add('hidden');
+            errorText.textContent = '';
+        }
+
+        // Exponential Backoff Fetch Helper
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response;
+            } catch (err) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, options, retries - 1, delay * 2);
+                }
+                throw err;
+            }
+        }
+
+        // Extract Data via Gemini API
+        async function extractData() {
+            if (!uploadedImageBase64) {
+                showError('অনুগ্রহ করে প্রথমে একটি ছবি আপলোড করুন।');
+                return;
+            }
+
+            hideError();
+            outputEmpty.classList.add('hidden');
+            outputFields.classList.add('hidden');
+            bulkActions.classList.add('hidden');
+            outputLoading.classList.remove('hidden');
+            extractBtn.disabled = true;
+
+            const isNid = currentDocType === 'nid';
+            const promptText = isNid
+                ? `বাংলাদেশের NID ছবি থেকে ঠিকানা ছাড়া দ্রুত এই ৬টি তথ্য JSON এ দাও: name_bn (হুবহু বাংলা), name_en (না থাকলে বাংলা থেকে অটো ইংরেজি), father_name, mother_name, dob (অবশ্যই DD/MM/YYYY ইংরেজি সংখ্যায়), nid_number (স্পেস ছাড়া ইংরেজি ডিজিট)। না থাকলে ""।`
+                : `বাংলাদেশের জন্ম নিবন্ধন ছবি থেকে ঠিকানা ছাড়া দ্রুত এই ৬টি তথ্য JSON এ দাও: name_bn (হুবহু বাংলা, বানান ও কার-চিহ্ন নির্ভুল), name_en (না থাকলে বাংলা থেকে অটো ইংরেজি), father_name, mother_name, dob (অবশ্যই DD/MM/YYYY ইংরেজি সংখ্যায়), brn_number (১৭ ডিজিটের ইংরেজি সংখ্যা, স্পেস ছাড়া)। না থাকলে ""।`;
+
+            const responseSchema = isNid
+                ? {
+                    type: "OBJECT",
+                    properties: {
+                        name_bn: { type: "STRING", description: "নাম বাংলায়" },
+                        name_en: { type: "STRING", description: "নাম ইংরেজিতে। ছবিতে না থাকলে বাংলা নাম থেকে অটো ইংরেজি বানান (transliteration) করে দাও" },
+                        father_name: { type: "STRING", description: "পিতার নাম" },
+                        mother_name: { type: "STRING", description: "মাতার নাম" },
+                        dob: { type: "STRING", description: "জন্ম তারিখ অবশ্যই DD/MM/YYYY ফরম্যাটে (যেমন: 30/12/2026) ইংরেজি সংখ্যায়" },
+                        nid_number: { type: "STRING", description: "এনআইডি নম্বর অবশ্যই ইংরেজি সংখ্যায় (0-9)" }
+                    },
+                    required: ["name_bn", "name_en", "father_name", "mother_name", "dob", "nid_number"]
+                }
+                : {
+                    type: "OBJECT",
+                    properties: {
+                        name_bn: { type: "STRING", description: "নাম বাংলায়" },
+            const apiKeyInput = document.getElementById('api-key-input');
+            const apiKey = apiKeyInput ? apiKeyInput.value.trim() : "";
+
+            if (!apiKey) {
+                outputLoading.classList.add('hidden');
+                outputEmpty.classList.remove('hidden');
+                extractBtn.disabled = false;
+                showError('অনুগ্রহ করে প্রথমে বাম পাশের বক্সে আপনার Gemini API Key বসান।');
+                return;
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: promptText },
+                        {
+                            inlineData: {
+                                mimeType: uploadedImageMimeType,
+                                data: uploadedImageBase64
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema,
+                    temperature: 0,
+                    thinkingConfig: { thinkingBudget: 0 }
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const textResponse = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!textResponse) {
+                    throw new Error('AI থেকে কোনো তথ্য পাওয়া যায়নি।');
+                }
+
+                const parsedData = JSON.parse(textResponse);
+                extractedResultData = parsedData;
+                renderExtractedFields(parsedData);
+
+            } catch (error) {
+                outputLoading.classList.add('hidden');
+                outputEmpty.classList.remove('hidden');
+                showError('দুঃখিত, ছবি থেকে তথ্য সংগ্রহ করতে সমস্যা হয়েছে। অনুগ্রহ করে পরিষ্কার ছবি দিয়ে আবার চেষ্টা করুন।');
+            } finally {
+                extractBtn.disabled = false;
+            }
+        }
+
+        // Render Extracted Fields as Editable Inputs with Individual Copy Buttons
+        function renderExtractedFields(data) {
+            outputLoading.classList.add('hidden');
+            outputFields.innerHTML = '';
+
+            const fields = docFieldsConfig[currentDocType];
+
+            fields.forEach(field => {
+                const value = data[field.key] || '';
+                const inputId = `field-${field.key}`;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 transition-all hover:border-bdgreen-500/50 focus-within:border-bdgreen-600 focus-within:ring-2 focus-within:ring-emerald-100';
+
+                const labelRow = document.createElement('div');
+                labelRow.className = 'flex items-center justify-between mb-1.5';
+
+                const label = document.createElement('label');
+                label.setAttribute('for', inputId);
+                label.className = 'text-xs font-semibold text-slate-600';
+                label.textContent = field.label;
+
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.className = 'inline-flex items-center space-x-1 text-xs font-semibold text-bdgreen-700 hover:text-bdgreen-800 bg-white hover:bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg transition-colors shadow-sm';
+                copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i><span>কপি</span>';
+                copyBtn.onclick = () => copyFieldValue(inputId, field.label);
+
+                labelRow.appendChild(label);
+                labelRow.appendChild(copyBtn);
+
+                let inputEl;
+                if (field.multiline) {
+                    inputEl = document.createElement('textarea');
+                    inputEl.rows = 2;
+                    inputEl.className = 'w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 font-medium focus:outline-none resize-none';
+                } else {
+                    inputEl = document.createElement('input');
+                    inputEl.type = 'text';
+                    inputEl.className = 'w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 font-medium focus:outline-none';
+                }
+                inputEl.id = inputId;
+                inputEl.value = value;
+                inputEl.placeholder = 'পাওয়া যায়নি';
+                inputEl.addEventListener('input', (e) => {
+                    extractedResultData[field.key] = e.target.value;
+                });
+
+                wrapper.appendChild(labelRow);
+                wrapper.appendChild(inputEl);
+                outputFields.appendChild(wrapper);
+            });
+
+            outputFields.classList.remove('hidden');
+            bulkActions.classList.remove('hidden');
+            showToast('তথ্য সফলভাবে সংগ্রহ করা হয়েছে!');
+        }
+
+        // Clipboard Copy Helper (iFrame-safe using execCommand)
+        function copyToClipboard(text, message = 'কপি হয়েছে!') {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.focus();
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(message);
+            } catch (err) {
+                showError('কপি করতে সমস্যা হয়েছে। অনুগ্রহ করে ম্যানুয়ালি কপি করুন।');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function copyFieldValue(inputId, label) {
+            const el = document.getElementById(inputId);
+            if (!el || !el.value.trim()) {
+                showToast('কপি করার মতো কোনো তথ্য নেই');
+                return;
+            }
+            copyToClipboard(el.value.trim(), `${label} কপি হয়েছে!`);
+        }
+
+        function copyAllData() {
+            const fields = docFieldsConfig[currentDocType];
+            const lines = fields.map(f => {
+                const val = document.getElementById(`field-${f.key}`)?.value || '';
+                return `${f.label}: ${val}`;
+            });
+            copyToClipboard(lines.join('\n'), 'সব তথ্য একসাথে কপি হয়েছে!');
+        }
+
+        // Download as TXT
+        function downloadTXT() {
+            const fields = docFieldsConfig[currentDocType];
+            const docTitle = currentDocType === 'nid' ? 'জাতীয় পরিচয়পত্র (NID) তথ্য' : 'জন্ম নিবন্ধন সনদ তথ্য';
+            const lines = [docTitle, '============================', ...fields.map(f => {
+                const val = document.getElementById(`field-${f.key}`)?.value || '';
+                return `${f.label}: ${val}`;
+            })];
+
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            triggerDownload(blob, `${currentDocType}_data.txt`);
+        }
+
+        // Download as CSV
+        function downloadCSV() {
+            const fields = docFieldsConfig[currentDocType];
+            const headers = fields.map(f => `"${f.label.replace(/"/g, '""')}"`).join(',');
+            const values = fields.map(f => {
+                const val = document.getElementById(`field-${f.key}`)?.value || '';
+                return `"${val.replace(/"/g, '""')}"`;
+            }).join(',');
+
+            const csvContent = '\uFEFF' + headers + '\n' + values;
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            triggerDownload(blob, `${currentDocType}_data.csv`);
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`${filename} ডাউনলোড শুরু হয়েছে!`);
+        }
+
+        // Toast Feedback
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
+```
